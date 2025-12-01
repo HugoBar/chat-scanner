@@ -1,0 +1,46 @@
+require 'csv'
+
+args = ARGV
+file_path = args[0]
+
+unless File.exist?(file_path)
+  abort("Error: File does not exist #{file_path}")
+end
+
+OMMIT_WORDS = ["‎", "⁨", "⁩", "image omitted"].freeze
+data = []
+
+File.foreach(file_path) do |row|
+  row = row.gsub(Regexp.union(OMMIT_WORDS), '') # Remove invisible chars and media
+  row = row.split
+
+  # --- DATE ---
+  date = row[0].delete_prefix('[').delete_suffix(',')
+
+  # --- AUTHOR ---
+  author = []
+  author_index = nil
+
+  row[2..].each_with_index do |a, i|
+    author << a
+    if a.include?(':')
+      author_index = i
+      break
+    end
+  end
+
+  author = author.join(' ').delete(':')
+
+  # --- WORDS ---
+  row[author_index + 3..].each do |word|
+    word = word.downcase
+    data << {date:, author:, word:}
+  end
+end
+
+# --- SAVE DATA ---
+CSV.open("data.csv", "wb") do |csv|
+  headers = %i[date author word]
+  csv << headers
+  data.each { |row| csv << row.values_at(*headers) }
+end
