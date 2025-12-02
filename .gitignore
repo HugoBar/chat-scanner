@@ -69,5 +69,4 @@ yarn-debug.log*
 /public/uploads
 
 /chat.txt
-data.csv 
-most_used.csv
+*.csv 
