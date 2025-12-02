@@ -8,25 +8,42 @@ unless File.exist?(file_path)
 end
 
 OMMIT_WORDS = ["‎", "⁨", "⁩", "image omitted", "video omitted", "sticker omitted", "GIF omitted"].freeze
+MESSAGE_START = /^\[\d{2}\/\d{2}\/\d{2}, \d{2}:\d{2}:\d{2}\]/ # Timestamps
+
 data = []
+
+messages = []
+current = ""
 
 File.foreach(file_path) do |row|
   row = row.gsub(Regexp.union(OMMIT_WORDS), '') # Remove invisible chars and media
-  row = row.split
 
   # Skip empty line
-  if row[0].nil?
-    next
+  next if row[0].nil?
+
+  # Handle multiline messages
+  if row.match?(MESSAGE_START)
+    messages << current unless current.empty?
+    current = row
+  else
+    current << " " + row #unless row.empty?
   end
+end
+
+# Add last message
+messages << current unless current.empty?
+
+messages.each do |msg|
+  msg = msg.split
 
   # --- DATE ---
-  date = row[0].delete_prefix('[').delete_suffix(',')
+  date = msg[0].delete_prefix('[').delete_suffix(',')
 
   # --- AUTHOR ---
   author = []
   author_index = nil
 
-  row[2..].each_with_index do |a, i|
+  msg[2..].each_with_index do |a, i|
     author << a
     if a.include?(':')
       author_index = i
@@ -37,8 +54,8 @@ File.foreach(file_path) do |row|
   author = author.join(' ').delete(':')
 
   # --- WORDS ---
-  row[author_index + 3..].each do |word|
-    word = word.downcase
+  msg[author_index + 3..].each do |word|
+    word = word.downcase.gsub(/\p{P}/, '')
     data << {date:, author:, word:}
   end
 end
