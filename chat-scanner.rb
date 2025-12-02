@@ -13,6 +13,10 @@ data = []
 File.foreach(file_path) do |row|
   row = row.gsub(Regexp.union(OMMIT_WORDS), '') # Remove invisible chars and media
   row = row.split
+  # Skip empty line
+  if row[0].nil?
+    next
+  end
 
   # --- DATE ---
   date = row[0].delete_prefix('[').delete_suffix(',')
