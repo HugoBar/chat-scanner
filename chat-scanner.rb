@@ -7,7 +7,7 @@ unless File.exist?(file_path)
   abort("Error: File does not exist #{file_path}")
 end
 
-OMMIT_WORDS = ["‎", "⁨", "⁩", "image omitted"].freeze
+OMMIT_WORDS = ["‎", "⁨", "⁩", "image omitted", "video omitted", "sticker omitted", "GIF omitted"].freeze
 data = []
 
 File.foreach(file_path) do |row|
